@@ -1,0 +1,54 @@
+{
+  "name": "the-edge",
+  "productName": "The Edge",
+  "version": "1.0.0",
+  "description": "Captain a little tow boat at the edge of the world.",
+  "main": "main.js",
+  "author": "The Edge",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/index.js --bundle --minify --format=iife --outfile=app/bundle.js",
+    "dev": "esbuild src/index.js --bundle --format=iife --sourcemap=inline --outfile=app/bundle.js",
+    "start": "npm run dev && electron .",
+    "dist": "npm run build && electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  },
+  "build": {
+    "appId": "game.theedge.towboat",
+    "productName": "The Edge",
+    "files": [
+      "main.js",
+      "package.json",
+      "app/**/*"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "electronLanguages": [
+      "en-US"
+    ],
+    "compression": "normal",
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "app/icon.png",
+      "signAndEditExecutable": true
+    },
+    "portable": {
+      "artifactName": "The Edge.exe",
+      "requestExecutionLevel": "user"
+    }
+  }
+}

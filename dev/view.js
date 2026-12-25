@@ -1,0 +1,13 @@
+// dev-only scene viewer used to compare renders with the reference video
+import * as THREE from 'three';
+import { buildMaterials, setAniso, MAT } from '../src/textures.js';
+import { Water, seaHeight, SEA } from '../src/water.js';
+import { Sky } from '../src/sky.js';
+import { Post } from '../src/post.js';
+import { World } from '../src/world.js';
+import * as SH from '../src/ships.js';
+const r = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement); r.shadowMap.enabled = true; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.info.autoReset = false;
+setAniso(r.capabilities.getMaxAnisotropy()); const t0 = performance.now(); buildMaterials(); const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, .5, 9000); cam.layers.enable(2); const sky = new Sky(scene, r), water = new Water(r), post = new Post(r); scene.add(water.group); const world = new World(scene); post.resize(innerWidth, innerHeight); water.resize(innerWidth, innerHeight);
+const ships = []; const put = (o, x, z, h) => { o.root.position.set(x, 0, z); o.root.rotation.y = h; scene.add(o.root); ships.push(o); return o; };
+window.V = { THREE, scene, cam, sky, water, post, world, SH, put, MAT, SEA, ships, build: performance.now() - t0,
+  shot(p, l, o = {}) { cam.position.set(...p); cam.fov = o.fov || 42; cam.updateProjectionMatrix(); cam.lookAt(...l); cam.updateMatrixWorld(); if (o.hour !== undefined) sky.hour = o.hour; sky.fogDay = o.fog || 0; const n = o.frames || 40; for (let i = 0; i < n; i++) { for (const s of ships) { s.root.position.y = seaHeight(s.root.position.x, s.root.position.z); if (s.wake) { const h = s.root.rotation.y, d = [Math.sin(h), Math.cos(h)], P = s.root.position; water.wake.stamp(P.x - d[0] * s.L * .5, P.z - d[1] * s.L * .5, d[0], d[1], 3, 2.4, 1, 0); water.wake.stamp(P.x + d[0] * s.L * .4, P.z + d[1] * s.L * .4, d[0], d[1], 3, 2.6, .25, 1); P.x += d[0] * 6 / 60; P.z += d[1] * 6 / 60; } } water.update(1 / 60, cam, new THREE.Vector3(...(o.focus || l))); } if (o.follow) { const P = ships[0].root.position; cam.position.set(P.x + p[0], p[1], P.z + p[2]); cam.lookAt(P.x + l[0], l[1], P.z + l[2]); cam.updateMatrixWorld(); } sky.update(1 / 60, cam, SEA.time); sky.feed(water); world.update(SEA.time, sky.night, sky.fogDay); r.info.reset(); const q = performance.now(); r.setRenderTarget(null); water.renderReflection(scene, cam); post.render(scene, cam); r.getContext().finish(); return { ms: performance.now() - q, calls: r.info.render.calls, tris: r.info.render.triangles }; } };

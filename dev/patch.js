@@ -1,0 +1,2 @@
+// tiny exact-replace helper: node dev/patch.js file <<< JSON [[old,new],...]
+const fs=require('fs');const f=process.argv[2];let s=fs.readFileSync(f,'utf8');const L=eval(fs.readFileSync(0,'utf8'));let bad=0;for(const [a,b] of L){const n=s.split(a).length-1;if(n!==1){console.log('MATCH',n,':',a.slice(0,90));bad++;continue;}s=s.replace(a,()=>b);}fs.writeFileSync(f,s);console.log(f,L.length-bad,'ok',bad,'bad');

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:">
+<title>The Edge</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="view"></div>
+<div id="hud" class="hide">
+  <div id="tl"><div id="money"></div><div id="cargo"></div><div id="goal"></div></div>
+  <canvas id="compass" width="1120" height="104"></canvas>
+  <div id="tr"><div id="clock"></div><div id="weather"></div><div id="rep"></div></div>
+  <div id="gsteam" class="gauge"><div class="cap" id="coal"></div></div>
+  <div id="gload" class="gauge"><div class="cap" id="line"></div></div>
+  <div id="tele"></div>
+  <div id="prompt"></div>
+  <div id="warn"></div>
+  <div id="log"></div>
+</div>
+<div id="scope" class="hide"><div id="scopeinfo"></div></div>
+<div id="caption"></div>
+<div id="fade"></div>
+<div id="title" class="hide"></div>
+<div id="panel" class="hide"></div>
+<div id="load"><h1>The Edge</h1><p id="loadmsg">Raising steam</p></div>
+<script src="bundle.js"></script>
+</body>
+</html>

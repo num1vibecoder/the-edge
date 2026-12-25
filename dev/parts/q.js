@@ -1,0 +1,1 @@
+module.exports = async ({ run, snap, wait, L }) => { const p = () => L('p', `[EDGE.t,EDGE.acc,String(EDGE.P.eff),String(EDGE.P.blow),String(EDGE.P.th),EDGE.P.psi,EDGE.state,EDGE.paused,EDGE.manual,EDGE.last,performance.now()]`); await p(); await wait(300); await p(); await run(`fresh({tut:6})`); await p(); await wait(200); await p(); await wait(1500); await p(); };
